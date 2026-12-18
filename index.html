@@ -62,7 +62,7 @@
 </main>
 <footer>A made-up swim school, used as a demo site in the Mercbot tutorial. Nothing here is real.</footer>
 <script>
-  const HASH = 'bfccf0d1a8b36e4b076e19e17633454ec71a018e2dbe679bbf0d7dc20da20dde';
+  const HASH = '36615aaee9e2e1587f07b6779b55e6f61ff15b2e74d055e929871f4118a50c55';
   async function sha256(text) {
     const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
     return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
