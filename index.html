@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mobily Swim School · Members</title>
+<style>
+  :root { --sea:#0b6e8f; --deep:#08435a; --foam:#e8f6fa; --ink:#17323d; --muted:#5b7681; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:linear-gradient(180deg,var(--foam),#fff 60%); min-height:100vh; display:flex; flex-direction:column; }
+  header { background:var(--deep); color:#fff; padding:18px 28px; display:flex; align-items:center; gap:12px; }
+  header svg { flex:none; }
+  header h1 { font-size:20px; margin:0; font-weight:650; letter-spacing:.2px; }
+  header span { opacity:.8; font-size:14px; margin-left:auto; }
+  main { flex:1; display:flex; justify-content:center; align-items:flex-start; padding:56px 16px; }
+  .card { background:#fff; width:100%; max-width:420px; border-radius:16px; box-shadow:0 8px 30px rgba(8,67,90,.12); padding:32px; }
+  h2 { margin:0 0 6px; font-size:24px; }
+  p.lead { margin:0 0 24px; color:var(--muted); }
+  label { display:block; font-weight:600; font-size:14px; margin:16px 0 6px; }
+  input { width:100%; font-size:16px; padding:12px 14px; border:1px solid #b9cdd5; border-radius:10px; }
+  input:focus { outline:2px solid var(--sea); border-color:var(--sea); }
+  button { margin-top:24px; width:100%; font-size:16px; font-weight:650; padding:13px; border:0; border-radius:10px; background:var(--sea); color:#fff; cursor:pointer; }
+  button.secondary { background:#e3eef2; color:var(--deep); }
+  .error { color:#b42318; margin-top:14px; min-height:1.2em; font-size:14px; }
+  .row { display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid #e6eef1; }
+  .row:last-of-type { border-bottom:0; }
+  .row b { font-weight:600; }
+  .ok { color:#05603a; font-weight:600; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:18px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#2fb3d6"/><path d="M4 17c3 0 3-2.5 5.5-2.5S12 17 15 17s3-2.5 5.5-2.5S23 17 26 17v3c-3 0-3-2.5-5.5-2.5S18 20 15 20s-3-2.5-5.5-2.5S7 20 4 20z" fill="#fff"/></svg>
+  <h1>Mobily Swim School</h1>
+  <span>Members</span>
+</header>
+<main>
+  <section class="card" id="signin">
+    <h2>Sign in</h2>
+    <p class="lead">See your lessons, bookings and fees.</p>
+    <form id="form" autocomplete="on">
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Sign in</button>
+      <div class="error" id="error" role="alert"></div>
+    </form>
+  </section>
+  <section class="card" id="account" hidden>
+    <h2>Welcome back, Tony</h2>
+    <p class="lead ok">You're signed in.</p>
+    <div class="row"><span>Swimmer</span><b>Julian Mobily · Squad 2</b></div>
+    <div class="row"><span>Next lesson</span><b>Tue 2 Feb, 4:00pm</b></div>
+    <div class="row"><span>Pool</span><b>Lane 3, Fremantle</b></div>
+    <div class="row"><span>Term 1 fees</span><b>$180 · due 29 Jan</b></div>
+    <button class="secondary" id="signout" type="button">Sign out</button>
+  </section>
+</main>
+<footer>A made-up swim school, used as a demo site in the Mercbot tutorial. Nothing here is real.</footer>
+<script>
+  const HASH = 'bfccf0d1a8b36e4b076e19e17633454ec71a018e2dbe679bbf0d7dc20da20dde';
+  async function sha256(text) {
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  function show(signedIn) {
+    document.getElementById('signin').hidden = signedIn;
+    document.getElementById('account').hidden = !signedIn;
+    document.title = signedIn ? 'My account · Mobily Swim School' : 'Mobily Swim School · Members';
+  }
+  if (sessionStorage.getItem('swim-signed-in') === 'yes') show(true);
+  document.getElementById('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const user = document.getElementById('username').value.trim();
+    const pass = document.getElementById('password').value;
+    if (await sha256(user + '\n' + pass) === HASH) {
+      sessionStorage.setItem('swim-signed-in', 'yes');
+      document.getElementById('error').textContent = '';
+      show(true);
+    } else {
+      document.getElementById('error').textContent = "That username and password don't match.";
+    }
+  });
+  document.getElementById('signout').addEventListener('click', () => { sessionStorage.removeItem('swim-signed-in'); show(false); });
+</script>
+</body>
+</html>
